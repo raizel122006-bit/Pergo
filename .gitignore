@@ -1,0 +1,23 @@
+
+# .NET build files
+**/bin/
+**/obj/
+**/publish/
+
+# Local .NET configuration
+**/appsettings.Development.json
+
+# Frontend dependencies and builds
+**/node_modules/
+**/dist/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# IDE and operating system files
+.vs/
+.idea/
+.DS_Store
+Thumbs.db

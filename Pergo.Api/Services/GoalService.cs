@@ -22,7 +22,9 @@ public class GoalService : IGoalService
         {
             Title = dto.Title,
             Description = dto.Description,
-            TargetDate = dto.TargetDate,
+            TargetDate = dto.TargetDate.HasValue
+                ? DateTime.SpecifyKind(dto.TargetDate.Value, DateTimeKind.Utc)
+                : null,
             UserId = userId
         };
 
@@ -73,7 +75,7 @@ public class GoalService : IGoalService
         .FirstOrDefaultAsync();
     }
 
-    public async Task<GoalResponseDto?> UpdateAsync(int id, UpdateGoalDto dto, string userId)
+    public async Task<GoalResponseDto> UpdateAsync(int id, UpdateGoalDto dto, string userId)
     {
         var goal = await _context.Goals
             .FirstOrDefaultAsync(g => g.Id == id && g.UserId == userId);
@@ -85,7 +87,9 @@ public class GoalService : IGoalService
 
         goal.Title = dto.Title;
         goal.Description = dto.Description;
-        goal.TargetDate = dto.TargetDate;
+        goal.TargetDate = dto.TargetDate.HasValue
+            ? DateTime.SpecifyKind(dto.TargetDate.Value, DateTimeKind.Utc)
+            : null;
         goal.IsCompleted = dto.IsCompleted;
 
         await _context.SaveChangesAsync();
@@ -115,4 +119,6 @@ public class GoalService : IGoalService
 
         return true;
     }
+
+   
 }

@@ -91,6 +91,9 @@ builder.Services.AddCors(options =>
     });
 });
 builder.Services.AddScoped<IGoalService, GoalService>();
+builder.Services.AddScoped<ITaskService, TaskService>();
+builder.Services.AddHttpClient();
+builder.Services.AddHttpClient<IGroqService, GroqService>();
 
 var app = builder.Build();
 
@@ -102,9 +105,13 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseAuthentication();
-app.UseAuthorization();
-app.MapControllers();
+
 app.UseCors("Frontend");
+
+app.UseAuthentication();
+
+app.UseAuthorization();
+
+app.MapControllers();
 
 app.Run();

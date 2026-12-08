@@ -1,127 +1,122 @@
 
-import { Link } from 'react-router'
-import { useState } from 'react'
-import { registerUser } from '../services/authservice'
-
+import { Link, useNavigate } from 'react-router';
+import { useState } from 'react';
+import { registerUser } from '../services/authService';
 
 function Register() {
+    const navigate = useNavigate();
 
-    //Form state
     const [formData, setFormData] = useState({
         fullName: '',
         email: '',
         password: ''
-    })
+    });
 
     const [message, setMessage] = useState('');
+    const [loading, setLoading] = useState(false);
 
-    //Change handler
     const handleChange = (e) => {
-        setFormData({...formData, [e.target.name]: e.target.value})
-    }
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value
+        });
+    };
 
-    //Submit handler
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setMessage('');
+        setLoading(true);
 
-        try{
+        try {
             const result = await registerUser(formData);
             localStorage.setItem('token', result.token);
-            setMessage('Account created successfully');
-        } catch(error){
+            navigate('/dashboard');
+        } catch (error) {
             setMessage(error.message);
+        } finally {
+            setLoading(false);
         }
-    }
+    };
 
     return (
+        <main className="auth-page">
+            <div className="auth-container">
+                <h1 className="auth-logo">
+                    pergo<span>.</span>
+                </h1>
 
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-10">
+                <h2 className="auth-title">Create your account</h2>
 
-        <div className="w-full max-w-md">
+                <form onSubmit={handleSubmit} className="auth-form">
+                    <div className="auth-field">
+                        <label htmlFor="fullName">Full name</label>
+                        <input
+                            id="fullName"
+                            name="fullName"
+                            type="text"
+                            value={formData.fullName}
+                            onChange={handleChange}
+                            placeholder="Full name"
+                            autoComplete="name"
+                            required
+                        />
+                    </div>
 
-            {/* Brand */}
-            <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-violet-600">
-                Pergo
-            </h1>
-            
+                    <div className="auth-field">
+                        <label htmlFor="email">Email address</label>
+                        <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            value={formData.email}
+                            onChange={handleChange}
+                            placeholder="you@example.com"
+                            autoComplete="email"
+                            required
+                        />
+                    </div>
+
+                    <div className="auth-field">
+                        <label htmlFor="password">Password</label>
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            value={formData.password}
+                            onChange={handleChange}
+                            placeholder="At least 8 characters"
+                            autoComplete="new-password"
+                            minLength={8}
+                            required
+                        />
+                    </div>
+
+                    <button
+                        type="submit"
+                        className="auth-button register-button"
+                        disabled={loading}
+                    >
+                        {loading ? 'Creating account...' : 'Create account'}
+                    </button>
+                </form>
+
+                {message && (
+                    <p className="auth-message" role="alert">
+                        {message}
+                    </p>
+                )}
+
+                <p className="auth-switch">
+                    Already have an account?
+                    <Link to="/login">Sign in</Link>
+                </p>
+
+                <p className="auth-footer">
+                    © 2026 Pergo. All rights reserved.
+                </p>
             </div>
+        </main>
+    );
+}
 
-            {/* Registration Card */}
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
-
-            <div className="mb-7">
-                <h2 className="text-2xl font-semibold text-slate-900">
-                Create an account
-                </h2>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-
-                <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                    Full name
-                </label>
-                <input
-                    type="text"
-                    name="fullName"
-                    value={formData.fullName}
-                    onChange={handleChange}
-                    />
-                </div>
-
-                <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                    Email address
-                </label>
-                <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    />
-                </div>
-
-                <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                    Password
-                </label>
-                <input
-                    type="password"
-                    name="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    />
-                </div>
-
-                <button
-                type="submit"
-                className="w-full bg-violet-600 text-white py-3 rounded-lg font-medium hover:bg-violet-700 transition-colors"
-                >
-                Create account
-                </button>
-
-            </form>
-            <p>{message}</p>
-            <p className="text-center text-sm text-slate-500 mt-7">
-                Already have an account?{' '}
-                <Link
-                to="/login"
-                className="text-violet-600 font-semibold hover:text-violet-700"
-                >
-                Sign in
-                </Link>
-            </p>
-
-            </div>
-
-            <p className="text-center text-xs text-slate-400 mt-6">
-            © 2026 Pergo. All rights reserved.
-            </p>
-
-        </div>
-        </div>
-    )
-    }
-
-export default Register
+export default Register;
